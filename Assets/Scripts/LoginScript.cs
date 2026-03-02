@@ -1,11 +1,10 @@
 using Mono.Data.Sqlite;
 using System.Data;
 using TMPro;
-using Unity.VisualScripting.Dependencies.Sqlite;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-
+using SQLite4Unity3d;
 public class User
 {
     [PrimaryKey, AutoIncrement]
@@ -128,6 +127,7 @@ public class LoginScript : MonoBehaviour
 
         User userToCreate = new User { Nombre = _usernameInp, Password = _passwordInp };
         _database.Insert(userToCreate);
+        ShowWarning("User registered correctly");
 
     }
 
@@ -165,6 +165,38 @@ public class LoginScript : MonoBehaviour
 
             SceneManager.LoadScene(1);
         }
+    }
+
+    public void DeleteUser()
+    {
+        var users = _database.Table<User>();
+
+        bool userCorrect = false;
+
+        foreach (var user in users)
+        {
+            if (user.Nombre == _usernameInp)
+            {
+                userCorrect = true;
+
+                if (user.Password == _passwordInp)
+                {
+                    _database.Delete(user);
+                    ShowWarning("User deleted correctly");
+                    return;
+                }
+            }
+        }
+
+        if (userCorrect)
+        {
+            ShowWarning("Introduce the correct password to delete the user");
+        }
+        else
+        {
+            ShowWarning("You cannot delete a user that does not exists");
+        }
+        
     }
 
     private void ShowWarning(string warningText)
